@@ -61,11 +61,11 @@ def deposit(
     user: User = Depends(get_current_user),  # requires a valid token
     db: Session = Depends(get_db),
 ):
-    # The account comes from the token, so users can't touch other accounts.
+    # The account comes from the token, so users can't touch other accounts
     account = get_account(db, user)
     paisa = int(data.amount * 100)
 
-    # The database does the addition, so two deposits at once don't overwrite
+    # The database does the addition, so two deposits at once don't overwrites
     # each other.
     db.execute(
         update(Account)
