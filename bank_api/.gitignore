@@ -1,0 +1,31 @@
+# Python virtual environments
+venv/
+.venv/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment and secret files
+.env
+.env.*
+
+# SQLite and other local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Test and coverage output
+.coverage
+.coverage.*
+htmlcov/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
