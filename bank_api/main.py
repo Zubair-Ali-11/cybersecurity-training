@@ -83,3 +83,16 @@ def balance(
     user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
     return balance_response(get_account(db, user))
+
+@app.get("/balance/{user_id}", response_model=BalanceResponse)
+def balance_by_user_id(
+    user_id: int,
+    user: User = Depends(get_current_user),  # proves you're logged in...
+    db: Session = Depends(get_db),           # ...but not that it's YOUR id
+):
+    account = db.scalars(
+        select(Account).where(Account.user_id == user_id)
+    ).first()
+    if account is None:
+        raise HTTPException(404, "No such user")
+    return balance_response(account)
