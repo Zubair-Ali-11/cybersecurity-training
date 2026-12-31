@@ -62,3 +62,28 @@ def get_current_user(
     if user is None:
         raise error
     return user
+
+
+def user_has_permission(user: User, permission_name: str) -> bool:
+    """True if ANY of the user's roles carries this permission.
+    E.g. user.roles = [admin], admin.permissions = [users:list, ...]"""
+    return any(
+        permission.name == permission_name
+        for role in user.roles
+        for permission in role.permissions
+    )
+
+
+def require_permission(permission_name: str):
+    """Dependency FACTORY: call it with a permission name to get a
+    dependency for that specific permission, e.g.:
+        Depends(require_permission("users:list"))
+    This lets one function cover any permission, instead of writing
+    a separate require_admin()-style check for each one."""
+
+    def checker(user: User = Depends(get_current_user)) -> User:
+        if not user_has_permission(user, permission_name):
+            raise HTTPException(403, f"Missing permission: {permission_name}")
+        return user
+
+    return checker

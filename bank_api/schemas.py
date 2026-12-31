@@ -30,3 +30,10 @@ class DepositRequest(BaseModel):
 class BalanceResponse(BaseModel):
     account_id: int
     balance: Decimal  # in rupees
+
+
+class AdminUserResponse(BaseModel):
+    id: int
+    username: str
+    roles: list[str]
+    balance: Decimal  # in rupees
