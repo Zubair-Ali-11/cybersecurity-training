@@ -1,13 +1,16 @@
 """API endpoints. Run with: uvicorn main:app --reload"""
 from decimal import Decimal
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from auth import create_token, get_current_user, hash_password, require_permission, verify_password
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 from database import Base, engine, get_db
 from models import Account, Role, Transaction, User
 from schemas import (
@@ -23,6 +26,13 @@ Base.metadata.create_all(engine)
 
 app = FastAPI(title="Bank API")
 
+# One shared limiter, keyed by caller IP. Each route below picks its
+# own limit -- login is strict (brute force target), everything else
+# gets a looser general-abuse limit.
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
 
 def get_account(db: Session, user: User) -> Account:
     return db.scalars(select(Account).where(Account.user_id == user.id)).one()
@@ -36,7 +46,8 @@ def balance_response(account: Account) -> BalanceResponse:
 
 
 @app.post("/register", status_code=201)
-def register(data: RegisterRequest, db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def register(request: Request, data: RegisterRequest, db: Session = Depends(get_db)):
     user = User(username=data.username, password_hash=hash_password(data.password))
     try:
         db.add(user)
@@ -51,8 +62,9 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
 
 # Login takes form data (not JSON). This is the OAuth2 standard.
 @app.post("/login", response_model=TokenResponse)
+@limiter.limit("5/minute")
 def login(
-    form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
+    request: Request, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
 ):
     user = db.scalars(select(User).where(User.username == form.username)).first()
     # Same message for both cases, so attackers can't discover usernames here.
@@ -62,7 +74,9 @@ def login(
 
 
 @app.post("/deposit", response_model=BalanceResponse)
+@limiter.limit("30/minute")
 def deposit(
+    request: Request,
     data: DepositRequest,
     user: User = Depends(get_current_user),  # requires a valid token
     db: Session = Depends(get_db),
@@ -85,8 +99,9 @@ def deposit(
 
 
 @app.get("/balance", response_model=BalanceResponse)
+@limiter.limit("60/minute")
 def balance(
-    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
     return balance_response(get_account(db, user))
 
@@ -97,7 +112,9 @@ def balance(
 # number in the URL — the code never checks that user_id belongs to the
 # token's owner. Kept this way on purpose, to demonstrate the bug.
 @app.get("/balance/{user_id}", response_model=BalanceResponse)
+@limiter.limit("60/minute")
 def balance_by_user_id(
+    request: Request,
     user_id: int,
     user: User = Depends(get_current_user),  # proves you're logged in...
     db: Session = Depends(get_db),           # ...but not that it's YOUR id
@@ -128,7 +145,9 @@ def admin_user_response(db: Session, target: User) -> AdminUserResponse:
 # all stored in the database (roles, permissions, user_roles,
 # role_permissions) -- this function never hardcodes "admin" anywhere.
 @app.get("/admin/users", response_model=list[AdminUserResponse])
+@limiter.limit("30/minute")
 def list_users(
+    request: Request,
     caller: User = Depends(require_permission("users:list")),
     db: Session = Depends(get_db),
 ):
@@ -137,7 +156,9 @@ def list_users(
 
 
 @app.get("/admin/users/{user_id}", response_model=AdminUserResponse)
+@limiter.limit("30/minute")
 def get_user(
+    request: Request,
     user_id: int,
     caller: User = Depends(require_permission("users:read")),
     db: Session = Depends(get_db),
@@ -149,7 +170,9 @@ def get_user(
 
 
 @app.post("/admin/users/{user_id}/promote", response_model=AdminUserResponse)
+@limiter.limit("10/minute")
 def promote_user(
+    request: Request,
     user_id: int,
     caller: User = Depends(require_permission("users:promote")),
     db: Session = Depends(get_db),
