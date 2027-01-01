@@ -2,6 +2,7 @@
 from decimal import Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
@@ -25,6 +26,14 @@ from schemas import (
 Base.metadata.create_all(engine)
 
 app = FastAPI(title="Bank API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # One shared limiter, keyed by caller IP. Each route below picks its
 # own limit -- login is strict (brute force target), everything else

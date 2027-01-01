@@ -1,0 +1,927 @@
+:root {
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+  color: #17241f;
+  background: #f4f6f3;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --ink: #17241f;
+  --muted: #75817b;
+  --green: #0e493b;
+  --paper: #ffffff;
+  --canvas: #f4f6f3;
+  --danger: #a5413e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 86% 4%, rgba(218, 234, 224, 0.42), transparent 30rem),
+    var(--canvas);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(32, 127, 97, 0.36);
+  outline-offset: 3px;
+}
+
+.app-shell {
+  width: min(1120px, calc(100% - 64px));
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(215, 224, 217, 0.78);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--green);
+  color: #dcf1e5;
+  font: 800 24px/1 "Avenir Next", "Segoe UI", sans-serif;
+  transform: rotate(-6deg);
+}
+
+.brand-copy {
+  display: grid;
+  gap: 1px;
+}
+
+.brand-copy strong {
+  font: 800 22px/1 "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: -1.3px;
+}
+
+.topbar-actions,
+.primary-nav,
+.account-menu {
+  display: flex;
+  align-items: center;
+}
+
+.topbar-actions {
+  gap: 32px;
+}
+
+.primary-nav {
+  align-self: stretch;
+  gap: 26px;
+}
+
+.nav-link {
+  position: relative;
+  min-height: 92px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #718078;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--green);
+}
+
+.nav-link.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: #3d9271;
+  content: "";
+}
+
+.account-menu {
+  gap: 10px;
+  padding-left: 22px;
+  border-left: 1px solid #dfe5df;
+}
+
+.avatar,
+.table-avatar,
+.result-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #e2eee7;
+  color: #28664d;
+  font-weight: 700;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+}
+
+.account-name {
+  max-width: 112px;
+  overflow: hidden;
+  color: #435149;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.text-button {
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: #397c60;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.text-button:hover {
+  color: #154e3c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.main-content {
+  flex: 1;
+  padding: 48px 0 64px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+.page-heading h1 {
+  margin-bottom: 0;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-weight: 600;
+  letter-spacing: -1.4px;
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.2;
+}
+
+.count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid #e4e9e4;
+  border-radius: 999px;
+  background: #f6f8f6;
+  color: #66746c;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(310px, 0.85fr);
+  align-items: stretch;
+  gap: 22px;
+}
+
+.balance-card {
+  position: relative;
+  min-height: 356px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 30px 32px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(107, 175, 137, 0.24), transparent 15rem),
+    linear-gradient(135deg, #13513f 0%, #0c4034 57%, #0c382f 100%);
+  box-shadow: 0 18px 36px rgba(21, 64, 47, 0.12);
+  color: #fff;
+}
+
+.balance-card::after {
+  position: absolute;
+  right: -88px;
+  bottom: -184px;
+  width: 340px;
+  height: 340px;
+  border: 1px solid rgba(208, 239, 218, 0.11);
+  border-radius: 50%;
+  box-shadow: 0 0 0 34px rgba(208, 239, 218, 0.035), 0 0 0 72px rgba(208, 239, 218, 0.025);
+  content: "";
+  pointer-events: none;
+}
+
+.balance-card-top,
+.balance-label,
+.balance-card-bottom {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.balance-label {
+  justify-content: flex-start;
+  gap: 11px;
+  color: rgba(238, 248, 240, 0.88);
+  font-size: 13px;
+}
+
+.card-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(224, 243, 230, 0.25);
+  border-radius: 10px;
+  color: #c1e9cf;
+  font-size: 16px;
+}
+
+.balance-amount {
+  position: relative;
+  z-index: 1;
+  margin: 36px 0 3px;
+  color: #eff8f1;
+  font: 500 clamp(31px, 4vw, 46px)/1.15 "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: -1.8px;
+}
+
+.balance-amount span:not(.balance-placeholder) {
+  font-weight: 700;
+}
+
+.balance-placeholder {
+  color: rgba(239, 248, 241, 0.68);
+  letter-spacing: 1px;
+}
+
+.balance-caption {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 auto;
+  color: rgba(229, 244, 232, 0.67);
+  font-size: 12px;
+}
+
+.balance-card-bottom {
+  justify-content: flex-start;
+  gap: 19px;
+  margin-top: 28px;
+}
+
+.button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.button-primary {
+  background: #145641;
+  color: #fff;
+  box-shadow: 0 5px 12px rgba(17, 74, 54, 0.13);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: #0e4534;
+  box-shadow: 0 7px 18px rgba(17, 74, 54, 0.2);
+}
+
+.button-light {
+  background: #e8f4eb;
+  color: #164b3a;
+}
+
+.button-light:hover:not(:disabled) {
+  background: #d7eddf;
+}
+
+.balance-error {
+  position: relative;
+  z-index: 1;
+  margin: 14px 0 0;
+  color: #ffd1c9 !important;
+}
+
+.panel {
+  padding: 27px 28px;
+  border: 1px solid #e7ebe7;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 7px 24px rgba(38, 61, 47, 0.035);
+}
+
+.deposit-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font: 700 19px/1.3 "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: -0.5px;
+}
+
+.deposit-icon,
+.lookup-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #edf5ef;
+  color: #347454;
+  font-size: 22px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: #4c5a52;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.amount-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid #dce4dd;
+  border-radius: 10px;
+  background: #fbfcfb;
+}
+
+.amount-field:focus-within,
+.lookup-input-wrap input:focus {
+  border-color: #6ca88a;
+  outline: 3px solid rgba(32, 127, 97, 0.12);
+}
+
+.amount-field > span {
+  color: #76847b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.amount-field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.amount-field input:focus-visible {
+  outline: 0;
+}
+
+.amount-field input::placeholder,
+.lookup-input-wrap input::placeholder {
+  color: #a5afa8;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.deposit-panel form .button {
+  margin-top: 13px;
+}
+
+.inline-error,
+.inline-success {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.inline-error {
+  color: var(--danger);
+}
+
+.inline-success {
+  color: #28714e;
+}
+
+.lookup-panel,
+.users-panel {
+  margin-bottom: 21px;
+}
+
+.lookup-icon {
+  background: #f0f3ef;
+  color: #698274;
+  font-size: 27px;
+}
+
+.lookup-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: 590px;
+}
+
+.lookup-input-wrap {
+  flex: 1;
+}
+
+.lookup-input-wrap input {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid #dce4dd;
+  border-radius: 10px;
+  background: #fbfcfb;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.lookup-input-wrap input:focus {
+  outline: none;
+}
+
+.user-result {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 23px;
+  padding: 16px;
+  border: 1px solid #e4ece5;
+  border-radius: 13px;
+  background: #f8fbf8;
+}
+
+.result-avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 16px;
+}
+
+.result-main {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+
+.result-kicker {
+  color: #8a978f;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.result-main > strong {
+  font-size: 13px;
+}
+
+.role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.role-pill {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: #edf5ef;
+  color: #397458;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.role-pill.muted {
+  background: #f0f2f0;
+  color: #78827b;
+}
+
+.result-balance {
+  display: grid;
+  gap: 4px;
+  margin-left: auto;
+  text-align: right;
+}
+
+.result-balance span {
+  color: #87928b;
+  font-size: 10px;
+}
+
+.result-balance strong {
+  color: #1b4e3b;
+  font: 700 15px "Avenir Next", "Segoe UI", sans-serif;
+}
+
+.users-panel {
+  padding-bottom: 5px;
+}
+
+.users-heading {
+  margin-bottom: 20px;
+}
+
+.count-pill {
+  padding: 7px 11px;
+  background: #f6f8f6;
+  font-size: 10px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 0 -28px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th {
+  padding: 11px 16px;
+  border-top: 1px solid #edf0ed;
+  border-bottom: 1px solid #edf0ed;
+  background: #fafbfa;
+  color: #849088;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 28px;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 28px;
+}
+
+td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #eef1ee;
+  color: #35433b;
+  font-size: 11px;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.table-user strong {
+  font-size: 11px;
+}
+
+.table-avatar {
+  width: 29px;
+  height: 29px;
+  font-size: 10px;
+}
+
+.muted-cell {
+  color: #8b9690;
+}
+
+.table-balance {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table-actions .text-button {
+  margin-right: 13px;
+}
+
+.promote-button {
+  padding: 6px 9px;
+  border: 1px solid #d9e8dd;
+  border-radius: 7px;
+  background: #f4f9f5;
+  color: #397458;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.promote-button:hover:not(:disabled) {
+  background: #e7f2e9;
+}
+
+.empty-state {
+  padding: 18px 0;
+  color: #87928b;
+  font-size: 12px;
+}
+
+.auth-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 92px);
+  padding: 30px 0;
+}
+
+.auth-column {
+  width: min(100%, 410px);
+}
+
+.auth-card {
+  padding: 32px;
+  border: 1px solid #e7ebe7;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgba(38, 61, 47, 0.06);
+}
+
+.auth-card h2 {
+  margin: 0 0 22px;
+  font: 700 24px/1.25 "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: -1px;
+}
+
+.auth-card form {
+  display: grid;
+  gap: 9px;
+}
+
+.auth-card label:not(:first-child) {
+  margin-top: 8px;
+}
+
+.auth-card input {
+  width: 100%;
+  height: 47px;
+  padding: 0 13px;
+  border: 1px solid #dce4dd;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--ink);
+  font-size: 13px;
+  transition: border-color 130ms ease, box-shadow 130ms ease;
+}
+
+.auth-card input:focus {
+  border-color: #6ca88a;
+  outline: 3px solid rgba(32, 127, 97, 0.12);
+}
+
+.label-hint {
+  margin-left: 5px;
+  color: #929d95;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.auth-submit {
+  margin-top: 13px;
+}
+
+.auth-switch {
+  margin: 24px 0 0;
+  color: #77837b;
+  font-size: 12px;
+  text-align: center;
+}
+
+.auth-switch .text-button {
+  margin-left: 4px;
+  font-size: 12px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 850px) {
+  .app-shell {
+    width: min(100% - 40px, 700px);
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .balance-card {
+    min-height: 315px;
+  }
+
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    width: calc(100% - 32px);
+  }
+
+  .topbar {
+    min-height: 75px;
+  }
+
+  .topbar-actions {
+    gap: 12px;
+  }
+
+  .primary-nav {
+    gap: 12px;
+  }
+
+  .nav-link {
+    min-height: 75px;
+    font-size: 11px;
+  }
+
+  .account-menu {
+    gap: 7px;
+    padding-left: 11px;
+  }
+
+  .account-name {
+    display: none;
+  }
+
+  .main-content {
+    padding-top: 34px;
+  }
+
+  .dashboard-grid {
+    gap: 15px;
+  }
+
+  .balance-card {
+    min-height: 315px;
+    padding: 24px 22px;
+  }
+
+  .balance-card-bottom {
+    gap: 13px;
+  }
+
+  .panel {
+    padding: 22px 20px;
+  }
+
+  .lookup-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lookup-form .button {
+    width: 100%;
+  }
+
+  .user-result {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .result-balance {
+    width: 100%;
+    margin: 8px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid #e4ece5;
+    text-align: left;
+  }
+
+  .table-scroll {
+    margin-right: -20px;
+    margin-left: -20px;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 20px;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 20px;
+  }
+
+  .auth-layout {
+    min-height: calc(100vh - 75px);
+    padding: 24px 0;
+  }
+
+  .auth-column {
+    width: 100%;
+  }
+
+  .auth-card {
+    padding: 26px 22px;
+  }
+}
+
+@media (max-width: 390px) {
+  .primary-nav {
+    gap: 8px;
+  }
+
+  .nav-link {
+    font-size: 10px;
+  }
+
+  .text-button {
+    font-size: 11px;
+  }
+
+  .balance-card-top {
+    align-items: flex-start;
+  }
+
+}
